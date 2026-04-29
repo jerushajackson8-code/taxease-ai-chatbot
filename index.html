@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>TaxEase AI v7</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.wrap{background:#d9dbda;padding:14px;border-radius:16px;max-width:430px;margin:0 auto}
+.app{display:flex;flex-direction:column;height:670px;border-radius:14px;overflow:hidden;border:0.5px solid #ccc;font-family:system-ui,sans-serif;background:#fff}
+.hdr{background:#075E54;padding:12px 15px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.av{width:40px;height:40px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0}
+.hn{color:#fff;font-size:15px;font-weight:600}
+.hs{color:#b2dfdb;font-size:11px;margin-top:1px;display:flex;align-items:center;gap:5px}
+.dot{width:7px;height:7px;background:#4ade80;border-radius:50%;display:inline-block}
+.msgs{flex:1;overflow-y:auto;padding:10px 9px 6px;background:#ECE5DD;display:flex;flex-direction:column;gap:7px}
+.msgs::-webkit-scrollbar{width:3px}
+.msgs::-webkit-scrollbar-thumb{background:#bbb;border-radius:3px}
+.bub{max-width:82%;padding:9px 12px 5px;border-radius:10px;font-size:13.5px;line-height:1.55;animation:fu .22s ease;box-shadow:0 1px 2px rgba(0,0,0,0.13)}
+@keyframes fu{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.bb{background:#fff;color:#111;border-top-left-radius:2px;align-self:flex-start}
+.bu{background:#DCF8C6;color:#111;border-top-right-radius:2px;align-self:flex-end}
+.bt{font-size:10px;color:#999;float:right;margin-left:10px;margin-top:3px}
+.typ{display:flex;align-items:center;gap:4px;padding:10px 14px;background:#fff;border-radius:10px;border-top-left-radius:2px;align-self:flex-start;width:54px;box-shadow:0 1px 2px rgba(0,0,0,0.1)}
+.td{width:6px;height:6px;background:#aaa;border-radius:50%;animation:tdot 1.2s infinite}
+.td:nth-child(2){animation-delay:.2s}.td:nth-child(3){animation-delay:.4s}
+@keyframes tdot{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+.qrow{display:flex;gap:6px;align-self:flex-start;flex-wrap:wrap;margin-top:2px}
+.qb{background:#fff;border:1.5px solid #075E54;color:#075E54;border-radius:20px;padding:6px 14px;font-size:13px;cursor:pointer;font-weight:600;transition:all .15s}
+.qb:hover{background:#075E54;color:#fff}
+.pill{align-self:flex-start;background:#e8f5e9;color:#075E54;font-size:11px;padding:3px 12px;border-radius:20px;font-weight:600;border:1px solid #a5d6a7;margin-bottom:-2px;animation:fu .2s ease}
+.sc{background:#fff;border-radius:10px;padding:13px 14px;font-size:13px;color:#222;border-left:3px solid #25D366;align-self:flex-start;max-width:93%;animation:fu .25s ease;box-shadow:0 1px 3px rgba(0,0,0,0.10)}
+.sr{display:flex;justify-content:space-between;gap:10px;margin-bottom:7px}
+.sr.tot{border-top:1.5px solid #e0f2e0;padding-top:8px;margin-bottom:0;background:#f0faf0;margin:0 -4px;padding:8px 4px 0}
+.slabel{color:#555;font-size:12.5px}
+.sval{color:#075E54;font-weight:600}
+.sval.big{font-size:16px;font-weight:800;color:#065f46}
+.disc{font-size:11px;color:#aaa;text-align:center;padding:4px 8px 2px;align-self:center;animation:fu .2s ease}
+.trust{background:#e8f5e9;border:0.5px solid #a5d6a7;border-radius:8px;padding:5px 12px;font-size:12px;color:#2e7d52;align-self:center;text-align:center;animation:fu .2s ease}
+.tip{background:#f1f8e9;border:0.5px solid #c5e1a5;border-radius:10px;padding:8px 12px;font-size:12.5px;color:#33691e;align-self:flex-start;max-width:86%;animation:fu .22s ease}
+.bar{background:#f0f0f0;padding:8px 9px;display:flex;align-items:center;gap:7px;border-top:0.5px solid #ddd;flex-shrink:0}
+.inp{flex:1;border:1px solid #ddd;border-radius:24px;padding:9px 15px;font-size:14px;background:#fff;outline:none;color:#111;transition:border .2s;box-shadow:0 1px 3px rgba(0,0,0,0.07)}
+.inp::placeholder{color:#aaa}
+.inp:focus{border-color:#075E54;box-shadow:0 0 0 2px rgba(7,94,84,0.10)}
+.inp:disabled{opacity:.35}
+.mic{width:36px;height:36px;border-radius:50%;background:#fff;border:1px solid #ddd;display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:default}
+.mic svg{width:16px;height:16px}
+.sndbtn{width:40px;height:40px;border-radius:50%;background:#075E54;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .15s}
+.sndbtn:hover{background:#128C7E}
+.sndbtn svg{width:19px;height:19px;fill:#fff}
+.slab-note{font-size:11px;color:#888;margin-top:8px;border-top:1px solid #eee;padding-top:6px;line-height:1.5}
+.regime-note{background:#fff8e1;border:0.5px solid #ffe082;border-radius:8px;padding:7px 11px;font-size:12px;color:#795548;align-self:flex-start;max-width:86%;animation:fu .22s ease}
+.insight{background:#e8f5e9;border:0.5px solid #a5d6a7;border-radius:10px;padding:9px 12px;font-size:12.5px;color:#1b5e20;align-self:flex-start;max-width:86%;animation:fu .22s ease;line-height:1.5}
+.dlbtn{display:block;width:100%;margin-top:10px;background:#075E54;color:#fff;border:none;border-radius:20px;padding:7px 0;font-size:13px;font-weight:600;cursor:pointer;text-align:center;transition:background .15s}
+.dlbtn:hover{background:#128C7E}
+.sim-disc{font-size:11px;color:#e57373;text-align:center;margin-top:4px;font-style:italic}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<div class="app">
+  <div class="hdr">
+    <div class="av">💼</div>
+    <div style="flex:1">
+      <div class="hn">TaxEase AI</div>
+      <div class="hs"><span class="dot"></span>online</div>
+    </div>
+    <div style="font-size:11px;color:#b2dfdb;background:rgba(255,255,255,0.12);padding:3px 9px;border-radius:12px">🔒 Secure</div>
+  </div>
+  <div class="msgs" id="chat"></div>
+  <div class="bar">
+    <div class="mic" title="Voice input (coming soon)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#075E54" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10a7 7 0 01-14 0"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="9" y1="22" x2="15" y2="22"/></svg>
+    </div>
+    <input class="inp" id="inp" type="text" placeholder="Type a message…" autocomplete="off" disabled/>
+    <button class="sndbtn" id="snd"><svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg></button>
+  </div>
+</div>
+</div>
+
+<script>
+const chat=document.getElementById('chat'),inp=document.getElementById('inp'),snd=document.getElementById('snd');
+let lang='en',step=0,mInc=0,fInc=0,monthlyExpenses=0,isSalaried=false,standardDeduction=0,incType='both',pan='';
+let lastSummaryCard=null; // reference to summary card for download
+
+// ── TRANSLATIONS ──────────────────────────────────────────
+const T={
+  en:{
+    chooseLang:'Choose your preferred language:',
+    langHint:'You can change language anytime by typing "lang".',
+    trust:'🔒 Your data is safe and not stored.',
+    welcome:'👋 Welcome to <b>TaxEase AI</b> – Your AI Tax Assistant',
+    startQ:'Would you like to start filing your taxes?',
+    startBtn:'Start Filing', exitBtn:'Exit',
+    exitMsg:'Come back anytime 😊 Your taxes will be waiting!',
+    panQ:'Enter your PAN to auto-fill details (optional):<br><i style="font-size:11px;color:#999">Type PAN or tap Skip</i>',
+    panSkip:'Skip',
+    panFetch:'Verifying PAN…',
+    panDemo:'🔐 PAN auto-fetch will be available in the full version via secure API integration.',
+    incTypeQ:'Select your income type:',
+    incTypes:['Salary','Freelance','Both'],
+    q1:'Enter your monthly salary income ₹:',
+    q2:'Enter your monthly freelance income ₹:<br><i style="font-size:11px;color:#999">(enter 0 if none)</i>',
+    q3:'What are your total monthly expenses? ₹<br><i style="font-size:11px;color:#999">(rent, bills, food, etc.) — For financial insights only, not used in tax calculation.</i>',
+    stepSal:['Step 1 of 1 — Monthly salary'],
+    stepFree:['Step 1 of 1 — Freelance income'],
+    stepBoth:['Step 1 of 2 — Monthly salary','Step 2 of 2 — Freelance income'],
+    salaryQ:'Is your income from salary?',
+    salaryYes:'Yes', salaryNo:'No',
+    deductionWarn:'⚠️ Most deductions (80C, HRA, etc.) are not applicable under the new tax regime.',
+    calcMsg:'Calculating your tax based on the latest new tax regime (for demonstration)… 🔢',
+    demoNote:'This is a demo prototype. No real tax filing has been submitted.',
+    regimeNote:'ℹ️ Tax calculated using the latest new tax regime (for demonstration). Standard deduction of ₹75,000 applied only for salaried individuals. Deductions like 80C and HRA are not considered.',
+    rebate87A:'✅ Eligible for rebate under Section 87A – No tax payable.',
+    fileQ:'Would you like to file your ITR now?',
+    yesBtn:'Yes, File ITR!', noBtn:'Not now',
+    filing:'Simulating secure ITR filing… ⏳',
+    successTitle:'✅ ITR Filing Simulation Successful!',
+    successSub:'Acknowledgement sent to your registered email.',
+    successDisc:'This is a demo simulation. No actual filing has been submitted.',
+    thanksMsg:'Thank you for using <b>TaxEase AI</b>! 🎊',
+    newFilingBtn:'Start New Filing',
+    noFileMsg:'No problem! Your summary is saved. Come back anytime 😊',
+    zeroTax:'Your taxable income qualifies for Section 87A rebate — <b>No tax payable!</b> 🎉',
+    taxMsg:()=>`✅ Estimated tax payable shown in the summary above.`,
+    invalidNum:'Please enter a valid number (e.g. 35000) 🙏',
+    sumHead:'📊 Tax Summary',
+    dlBtn:'📥 Download Summary',
+    labels:['Tax Regime','Salary Income (×12)','Freelance Income (×12)','Total Income','Standard Deduction','Taxable Income','Tax Before Rebate','Rebate (Sec 87A)','Tax After Rebate','Health & Education Cess (4%)','Final Tax Payable'],
+    insightExpenses:(sav)=>`💡 Based on your income and expenses, your estimated monthly savings (after tax): <b>₹${sav.toLocaleString('en-IN')}</b>`,
+    insightYearlySavings:(sav)=>`💡 Estimated yearly savings after tax: <b>₹${sav.toLocaleString('en-IN')}</b>`,
+  },
+  ta:{
+    chooseLang:'உங்கள் மொழியை தேர்ந்தெடுக்கவும்:',
+    langHint:'"lang" என தட்டச்சு செய்வதன் மூலம் மொழியை மாற்றலாம்.',
+    trust:'🔒 உங்கள் தரவு பாதுகாப்பாக உள்ளது, சேமிக்கப்படவில்லை.',
+    welcome:'👋 <b>TaxEase AI</b> க்கு வரவேற்கிறோம் – உங்கள் AI வரி உதவியாளர்',
+    startQ:'உங்கள் வரி தாக்கலை தொடங்க விரும்புகிறீர்களா?',
+    startBtn:'தொடங்கு', exitBtn:'வெளியேறு',
+    exitMsg:'எப்போது வேண்டுமானாலும் திரும்பி வாருங்கள் 😊',
+    panQ:'PAN உள்ளிடவும் (விரும்பினால்):<br><i style="font-size:11px;color:#999">PAN தட்டச்சு செய்யவும் அல்லது தவிர் தட்டவும்</i>',
+    panSkip:'தவிர்',
+    panFetch:'PAN சரிபார்க்கிறோம்…',
+    panDemo:'🔐 PAN தானியங்கி விவரம் முழு பதிப்பில் அரசு API மூலம் கிடைக்கும். தயவுசெய்து கைமுறையாக தொடரவும்.',
+    incTypeQ:'உங்கள் வருமான வகையை தேர்ந்தெடுக்கவும்:',
+    incTypes:['சம்பளம்','ஃப்ரீலான்ஸ்','இரண்டும்'],
+    q1:'மாத சம்பள வருமானம் ₹:',
+    q2:'மாத ஃப்ரீலான்ஸ் வருமானம் ₹:<br><i style="font-size:11px;color:#999">(இல்லையெனில் 0)</i>',
+    q3:'மொத்த மாத செலவுகள் ₹:<br><i style="font-size:11px;color:#999">(வாடகை, மின்சாரம், உணவு) — நிதி அறிவுரைக்கு மட்டும், வரி கணக்கில் சேர்க்கப்படாது.</i>',
+    stepSal:['படி 1/1 — மாத சம்பளம்'],
+    stepFree:['படி 1/1 — ஃப்ரீலான்ஸ் வருமானம்'],
+    stepBoth:['படி 1/2 — மாத சம்பளம்','படி 2/2 — ஃப்ரீலான்ஸ் வருமானம்'],
+    salaryQ:'உங்கள் வருமானம் சம்பளத்திலிருந்து வருகிறதா?',
+    salaryYes:'ஆம்', salaryNo:'இல்லை',
+    deductionWarn:'⚠️ புதிய வரி முறையில் பெரும்பாலான விலக்குகள் (80C, HRA) பொருந்தாது.',
+    calcMsg:'சமீபத்திய புதிய வரி முறையின் (செயல் விளக்கம்) படி வரி கணக்கிடுகிறோம்… 🔢',
+    demoNote:'இது டெமோ மட்டுமே. உண்மையான வரி தாக்கல் இல்லை.',
+    regimeNote:'ℹ️ சமீபத்திய புதிய வரி முறை (செயல் விளக்கம்) கொண்டு கணக்கிடப்பட்டது. ₹75,000 நிலையான விலக்கு சம்பளதாரர்களுக்கு மட்டும். 80C, HRA விலக்குகள் சேர்க்கப்படவில்லை.',
+    rebate87A:'✅ பிரிவு 87A கீழ் தள்ளுபடிக்கு தகுதி – வரி செலுத்த வேண்டியதில்லை.',
+    fileQ:'இப்போது ITR தாக்கல் செய்யவா?',
+    yesBtn:'ஆம், தாக்கல் செய்', noBtn:'இப்போது வேண்டாம்',
+    filing:'பாதுகாப்பான ITR தாக்கல் உருவகப்படுத்துகிறோம்… ⏳',
+    successTitle:'✅ ITR தாக்கல் உருவகம் வெற்றி!',
+    successSub:'உறுதிப்படுத்தல் மின்னஞ்சலுக்கு அனுப்பப்பட்டது.',
+    successDisc:'இது டெமோ உருவகம். உண்மையான தாக்கல் இல்லை.',
+    thanksMsg:'<b>TaxEase AI</b> பயன்படுத்தியதற்கு நன்றி! 🎊',
+    newFilingBtn:'மீண்டும் தொடங்கு',
+    noFileMsg:'சரி! சுருக்கம் சேமிக்கப்பட்டது. பின்னர் வாருங்கள் 😊',
+    zeroTax:'87A தள்ளுபடி பொருந்துகிறது – <b>வரி செலுத்த வேண்டியதில்லை!</b> 🎉',
+    taxMsg:()=>`✅ மதிப்பிடப்பட்ட வரி மேலே உள்ள சுருக்கத்தில் காட்டப்பட்டுள்ளது.`,
+    invalidNum:'சரியான எண்ணை உள்ளிடவும் (எ.கா. 35000) 🙏',
+    sumHead:'📊 Tax Summary',
+    dlBtn:'📥 சுருக்கம் பதிவிறக்கு',
+    labels:['Tax Regime','Salary Income (×12)','Freelance Income (×12)','Total Income','Standard Deduction','Taxable Income','Tax Before Rebate','Rebate (Sec 87A)','Tax After Rebate','Health & Education Cess (4%)','Final Tax Payable'],
+    insightExpenses:(sav)=>`💡 உங்கள் வருமானம் மற்றும் செலவுகளின் அடிப்படையில், மதிப்பிடப்பட்ட மாத சேமிப்பு (வரிக்குப் பிறகு): <b>₹${sav.toLocaleString('en-IN')}</b>`,
+    insightYearlySavings:(sav)=>`💡 வரிக்குப் பிறகு மதிப்பிடப்பட்ட ஆண்டு சேமிப்பு: <b>₹${sav.toLocaleString('en-IN')}</b>`,
+  },
+  hi:{
+    chooseLang:'अपनी भाषा चुनें:',
+    langHint:'"lang" टाइप करके भाषा बदल सकते हैं।',
+    trust:'🔒 आपका डेटा सुरक्षित है, सहेजा नहीं गया।',
+    welcome:'👋 <b>TaxEase AI</b> में आपका स्वागत है – आपका AI टैक्स सहायक',
+    startQ:'क्या आप अपना टैक्स फाइल करना चाहते हैं?',
+    startBtn:'शुरू करें', exitBtn:'बाहर जाएं',
+    exitMsg:'कभी भी वापस आएं 😊 आपका टैक्स इंतजार करेगा!',
+    panQ:'PAN दर्ज करें (वैकल्पिक):<br><i style="font-size:11px;color:#999">PAN टाइप करें या Skip दबाएं</i>',
+    panSkip:'छोड़ें',
+    panFetch:'PAN सत्यापित हो रहा है…',
+    panDemo:'🔐 PAN ऑटो-फेच पूर्ण संस्करण में सरकारी API के माध्यम से उपलब्ध होगा। कृपया मैन्युअल रूप से जारी रखें।',
+    incTypeQ:'अपनी आय का प्रकार चुनें:',
+    incTypes:['वेतन','फ्रीलांस','दोनों'],
+    q1:'मासिक वेतन ₹:',
+    q2:'मासिक फ्रीलांस आय ₹:<br><i style="font-size:11px;color:#999">(न हो तो 0 दर्ज करें)</i>',
+    q3:'कुल मासिक खर्च ₹:<br><i style="font-size:11px;color:#999">(किराया, बिल, भोजन आदि) — केवल वित्तीय अंतर्दृष्टि के लिए, कर गणना में उपयोग नहीं।</i>',
+    stepSal:['चरण 1/1 — मासिक वेतन'],
+    stepFree:['चरण 1/1 — फ्रीलांस आय'],
+    stepBoth:['चरण 1/2 — मासिक वेतन','चरण 2/2 — फ्रीलांस आय'],
+    salaryQ:'क्या आपकी आय वेतन से है?',
+    salaryYes:'हाँ', salaryNo:'नहीं',
+    deductionWarn:'⚠️ नई कर व्यवस्था में अधिकांश कटौतियाँ (80C, HRA आदि) लागू नहीं होती हैं।',
+    calcMsg:'नवीनतम नई कर व्यवस्था (प्रदर्शन हेतु) के आधार पर कर की गणना हो रही है… 🔢',
+    demoNote:'यह एक डेमो प्रोटोटाइप है। कोई वास्तविक फाइलिंग नहीं हुई।',
+    regimeNote:'ℹ️ नवीनतम नई कर व्यवस्था (प्रदर्शन हेतु) के अनुसार गणना। ₹75,000 मानक कटौती केवल वेतनभोगियों के लिए। 80C, HRA कटौतियाँ शामिल नहीं।',
+    rebate87A:'✅ धारा 87A के तहत छूट – कोई टैक्स देय नहीं।',
+    fileQ:'क्या आप अभी ITR फाइल करना चाहते हैं?',
+    yesBtn:'हाँ, ITR फाइल करें', noBtn:'अभी नहीं',
+    filing:'सुरक्षित ITR फाइलिंग सिमुलेट हो रही है… ⏳',
+    successTitle:'✅ ITR फाइलिंग सिमुलेशन सफल!',
+    successSub:'पुष्टि आपके ईमेल पर भेजी गई।',
+    successDisc:'यह डेमो सिमुलेशन है। कोई वास्तविक फाइलिंग नहीं हुई।',
+    thanksMsg:'<b>TaxEase AI</b> का उपयोग करने के लिए धन्यवाद! 🎊',
+    newFilingBtn:'नई फाइलिंग शुरू करें',
+    noFileMsg:'ठीक है! आपका सारांश सहेजा गया। कभी भी वापस आएं 😊',
+    zeroTax:'धारा 87A छूट लागू – <b>कोई टैक्स देय नहीं!</b> 🎉',
+    taxMsg:()=>`✅ अनुमानित टैक्स ऊपर दिए गए सारांश में दिखाया गया है।`,
+    invalidNum:'कृपया एक वैध संख्या दर्ज करें (जैसे 35000) 🙏',
+    sumHead:'📊 Tax Summary',
+    dlBtn:'📥 सारांश डाउनलोड करें',
+    labels:['Tax Regime','Salary Income (×12)','Freelance Income (×12)','Total Income','Standard Deduction','Taxable Income','Tax Before Rebate','Rebate (Sec 87A)','Tax After Rebate','Health & Education Cess (4%)','Final Tax Payable'],
+    insightExpenses:(sav)=>`💡 आपकी आय और खर्चों के आधार पर, अनुमानित मासिक बचत (कर के बाद): <b>₹${sav.toLocaleString('en-IN')}</b>`,
+    insightYearlySavings:(sav)=>`💡 टैक्स के बाद अनुमानित वार्षिक बचत: <b>₹${sav.toLocaleString('en-IN')}</b>`,
+  },
+  kn:{
+    chooseLang:'ನಿಮ್ಮ ಭಾಷೆ ಆಯ್ಕೆ ಮಾಡಿ:',
+    langHint:'"lang" ಟೈಪ್ ಮಾಡಿ ಭಾಷೆ ಬದಲಾಯಿಸಬಹುದು.',
+    trust:'🔒 ನಿಮ್ಮ ಡೇಟಾ ಸುರಕ್ಷಿತವಾಗಿದೆ, ಸಂಗ್ರಹಿಸಲಾಗಿಲ್ಲ.',
+    welcome:'👋 <b>TaxEase AI</b> ಗೆ ಸ್ವಾಗತ – ನಿಮ್ಮ AI ತೆರಿಗೆ ಸಹಾಯಕ',
+    startQ:'ನಿಮ್ಮ ತೆರಿಗೆ ಸಲ್ಲಿಕೆ ಪ್ರಾರಂಭಿಸಲು ಬಯಸುವಿರಾ?',
+    startBtn:'ಪ್ರಾರಂಭಿಸಿ', exitBtn:'ನಿರ್ಗಮಿಸಿ',
+    exitMsg:'ಯಾವಾಗ ಬೇಕಾದರೂ ಮರಳಿ ಬನ್ನಿ 😊',
+    panQ:'PAN ನಮೂದಿಸಿ (ಐಚ್ಛಿಕ):<br><i style="font-size:11px;color:#999">PAN ಟೈಪ್ ಮಾಡಿ ಅಥವಾ Skip ಒತ್ತಿ</i>',
+    panSkip:'ಬಿಟ್ಟುಬಿಡಿ',
+    panFetch:'PAN ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…',
+    panDemo:'🔐 PAN ಸ್ವಯಂ-ಡೇಟಾ ಸಂಪೂರ್ಣ ಆವೃತ್ತಿಯಲ್ಲಿ ಸರ್ಕಾರಿ API ಮೂಲಕ ಲಭ್ಯವಿರುತ್ತದೆ. ದಯವಿಟ್ಟು ಕೈಯಾರೆ ಮುಂದುವರಿಯಿರಿ.',
+    incTypeQ:'ನಿಮ್ಮ ಆದಾಯ ಪ್ರಕಾರ ಆಯ್ಕೆ ಮಾಡಿ:',
+    incTypes:['ವೇತನ','ಫ್ರೀಲ್ಯಾನ್ಸ್','ಎರಡೂ'],
+    q1:'ಮಾಸಿಕ ವೇತನ ₹:',
+    q2:'ಮಾಸಿಕ ಫ್ರೀಲ್ಯಾನ್ಸ್ ಆದಾಯ ₹:<br><i style="font-size:11px;color:#999">(ಇಲ್ಲದಿದ್ದರೆ 0)</i>',
+    q3:'ಒಟ್ಟು ಮಾಸಿಕ ವೆಚ್ಚ ₹:<br><i style="font-size:11px;color:#999">(ಬಾಡಿಗೆ, ಬಿಲ್, ಊಟ) — ಆರ್ಥಿಕ ಒಳನೋಟಕ್ಕಾಗಿ ಮಾತ್ರ, ತೆರಿಗೆ ಲೆಕ್ಕದಲ್ಲಿ ಸೇರಿಸಲಾಗುವುದಿಲ್ಲ.</i>',
+    stepSal:['ಹಂತ 1/1 — ಮಾಸಿಕ ವೇತನ'],
+    stepFree:['ಹಂತ 1/1 — ಫ್ರೀಲ್ಯಾನ್ಸ್ ಆದಾಯ'],
+    stepBoth:['ಹಂತ 1/2 — ಮಾಸಿಕ ವೇತನ','ಹಂತ 2/2 — ಫ್ರೀಲ್ಯಾನ್ಸ್'],
+    salaryQ:'ನಿಮ್ಮ ಆದಾಯ ವೇತನದಿಂದ ಬರುತ್ತದೆಯೇ?',
+    salaryYes:'ಹೌದು', salaryNo:'ಇಲ್ಲ',
+    deductionWarn:'⚠️ ಹೊಸ ತೆರಿಗೆ ಪದ್ಧತಿಯಲ್ಲಿ ಹೆಚ್ಚಿನ ಕಡಿತಗಳು (80C, HRA) ಅನ್ವಯಿಸುವುದಿಲ್ಲ.',
+    calcMsg:'ಇತ್ತೀಚಿನ ಹೊಸ ತೆರಿಗೆ ಪದ್ಧತಿ (ಪ್ರದರ್ಶನಕ್ಕಾಗಿ) ಆಧಾರದ ಮೇಲೆ ತೆರಿಗೆ ಲೆಕ್ಕ ಹಾಕಲಾಗುತ್ತಿದೆ… 🔢',
+    demoNote:'ಇದು ಡೆಮೊ ಮಾತ್ರ. ನಿಜವಾದ ಫೈಲಿಂಗ್ ಆಗಿಲ್ಲ.',
+    regimeNote:'ℹ️ ಇತ್ತೀಚಿನ ಹೊಸ ತೆರಿಗೆ ಪದ್ಧತಿ (ಪ್ರದರ್ಶನಕ್ಕಾಗಿ) ಆಧಾರ. ₹75,000 ಮಾನಕ ಕಡಿತ ವೇತನದಾರರಿಗೆ ಮಾತ್ರ. 80C, HRA ಕಡಿತಗಳು ಸೇರಿಲ್ಲ.',
+    rebate87A:'✅ ಸೆಕ್ಷನ್ 87A ರಡಿ ರಿಯಾಯಿತಿಗೆ ಅರ್ಹ – ತೆರಿಗೆ ಪಾವತಿಸಬೇಕಿಲ್ಲ.',
+    fileQ:'ಈಗ ITR ಸಲ್ಲಿಸಬೇಕೇ?',
+    yesBtn:'ಹೌದು, ITR ಸಲ್ಲಿಸಿ', noBtn:'ಈಗ ಬೇಡ',
+    filing:'ಸುರಕ್ಷಿತ ITR ಸಲ್ಲಿಕೆ ಸಿಮ್ಯುಲೇಟ್ ಆಗುತ್ತಿದೆ… ⏳',
+    successTitle:'✅ ITR ಫೈಲಿಂಗ್ ಸಿಮ್ಯುಲೇಶನ್ ಯಶಸ್ವಿ!',
+    successSub:'ದೃಢೀಕರಣ ನಿಮ್ಮ ಇಮೇಲ್‌ಗೆ ಕಳಿಸಲಾಗಿದೆ.',
+    successDisc:'ಇದು ಡೆಮೊ ಸಿಮ್ಯುಲೇಶನ್. ನಿಜವಾದ ಫೈಲಿಂಗ್ ಆಗಿಲ್ಲ.',
+    thanksMsg:'<b>TaxEase AI</b> ಬಳಸಿದ್ದಕ್ಕೆ ಧನ್ಯವಾದ! 🎊',
+    newFilingBtn:'ಹೊಸ ಫೈಲಿಂಗ್ ಶುರು ಮಾಡಿ',
+    noFileMsg:'ಸರಿ! ನಿಮ್ಮ ಸಾರಾಂಶ ಉಳಿಸಲಾಗಿದೆ. ನಂತರ ಬನ್ನಿ 😊',
+    zeroTax:'87A ರಿಯಾಯಿತಿ ಅನ್ವಯ – <b>ತೆರಿಗೆ ಪಾವತಿಸಬೇಕಿಲ್ಲ!</b> 🎉',
+    taxMsg:()=>`✅ ಅಂದಾಜು ತೆರಿಗೆ ಮೇಲಿನ ಸಾರಾಂಶದಲ್ಲಿ ತೋರಿಸಲಾಗಿದೆ.`,
+    invalidNum:'ದಯವಿಟ್ಟು ಮಾನ್ಯ ಸಂಖ್ಯೆ ನಮೂದಿಸಿ (ಉದಾ. 35000) 🙏',
+    sumHead:'📊 Tax Summary',
+    dlBtn:'📥 ಸಾರಾಂಶ ಡೌನ್‌ಲೋಡ್',
+    labels:['Tax Regime','Salary Income (×12)','Freelance Income (×12)','Total Income','Standard Deduction','Taxable Income','Tax Before Rebate','Rebate (Sec 87A)','Tax After Rebate','Health & Education Cess (4%)','Final Tax Payable'],
+    insightExpenses:(sav)=>`💡 ನಿಮ್ಮ ಆದಾಯ ಮತ್ತು ವೆಚ್ಚದ ಆಧಾರದ ಮೇಲೆ, ಅಂದಾಜು ಮಾಸಿಕ ಉಳಿತಾಯ (ತೆರಿಗೆ ನಂತರ): <b>₹${sav.toLocaleString('en-IN')}</b>`,
+    insightYearlySavings:(sav)=>`💡 ತೆರಿಗೆ ನಂತರ ಅಂದಾಜು ವಾರ್ಷಿಕ ಉಳಿತಾಯ: <b>₹${sav.toLocaleString('en-IN')}</b>`,
+  },
+  te:{
+    chooseLang:'మీ భాష ఎంచుకోండి:',
+    langHint:'"lang" అని టైప్ చేసి భాష మార్చవచ్చు.',
+    trust:'🔒 మీ డేటా సురక్షితంగా ఉంది, నిల్వ చేయబడలేదు.',
+    welcome:'👋 <b>TaxEase AI</b> కి స్వాగతం – మీ AI పన్ను సహాయకుడు',
+    startQ:'మీ పన్ను దాఖలు మొదలు పెట్టాలనుకుంటున్నారా?',
+    startBtn:'మొదలు పెట్టు', exitBtn:'బయటకు వెళ్ళు',
+    exitMsg:'ఎప్పుడైనా తిరిగి రండి 😊',
+    panQ:'PAN నమోదు చేయండి (ఐచ్ఛికం):<br><i style="font-size:11px;color:#999">PAN టైప్ చేయండి లేదా Skip నొక్కండి</i>',
+    panSkip:'వదిలేయి',
+    panFetch:'PAN ధృవీకరిస్తున్నాం…',
+    panDemo:'🔐 PAN ఆటో-ఫెచ్ పూర్తి వెర్షన్‌లో ప్రభుత్వ API ద్వారా అందుబాటులో ఉంటుంది. దయచేసి మాన్యువల్‌గా కొనసాగండి.',
+    incTypeQ:'మీ ఆదాయ రకం ఎంచుకోండి:',
+    incTypes:['జీతం','ఫ్రీలాన్స్','రెండూ'],
+    q1:'నెలవారీ జీతం ₹:',
+    q2:'నెలవారీ ఫ్రీలాన్స్ ఆదాయం ₹:<br><i style="font-size:11px;color:#999">(లేకుంటే 0 నమోదు చేయండి)</i>',
+    q3:'మొత్తం నెలవారీ ఖర్చులు ₹:<br><i style="font-size:11px;color:#999">(అద్దె, బిల్లులు, భోజనం) — ఆర్థిక అంతర్దృష్టికి మాత్రమే, పన్ను లెక్కలో చేర్చబడదు.</i>',
+    stepSal:['దశ 1/1 — నెలవారీ జీతం'],
+    stepFree:['దశ 1/1 — ఫ్రీలాన్స్ ఆదాయం'],
+    stepBoth:['దశ 1/2 — నెలవారీ జీతం','దశ 2/2 — ఫ్రీలాన్స్ ఆదాయం'],
+    salaryQ:'మీ ఆదాయం జీతం నుండి వస్తుందా?',
+    salaryYes:'అవును', salaryNo:'కాదు',
+    deductionWarn:'⚠️ కొత్త పన్ను విధానంలో చాలా తగ్గింపులు (80C, HRA) వర్తించవు.',
+    calcMsg:'తాజా కొత్త పన్ను విధానం (ప్రదర్శన కోసం) ఆధారంగా పన్ను లెక్కిస్తున్నాం… 🔢',
+    demoNote:'ఇది డెమో మాత్రమే. నిజమైన దాఖలు జరగలేదు.',
+    regimeNote:'ℹ️ తాజా కొత్త పన్ను విధానం (ప్రదర్శన కోసం) ఆధారంగా లెక్కించబడింది. ₹75,000 ప్రమాణ తగ్గింపు జీతదారులకు మాత్రమే. 80C, HRA తగ్గింపులు చేర్చబడలేదు.',
+    rebate87A:'✅ సెక్షన్ 87A కింద రిబేట్‌కు అర్హులు – పన్ను చెల్లించాల్సిన అవసరం లేదు.',
+    fileQ:'ఇప్పుడు ITR దాఖలు చేయాలా?',
+    yesBtn:'అవును, ITR దాఖలు చేయి', noBtn:'ఇప్పుడు వద్దు',
+    filing:'సురక్షిత ITR దాఖలు సిమ్యులేట్ అవుతోంది… ⏳',
+    successTitle:'✅ ITR ఫైలింగ్ సిమ్యులేషన్ విజయవంతం!',
+    successSub:'ధృవీకరణ మీ ఇమెయిల్‌కు పంపబడింది.',
+    successDisc:'ఇది డెమో సిమ్యులేషన్. నిజమైన దాఖలు జరగలేదు.',
+    thanksMsg:'<b>TaxEase AI</b> వాడినందుకు ధన్యవాదాలు! 🎊',
+    newFilingBtn:'కొత్త దాఖలు మొదలు పెట్టు',
+    noFileMsg:'సరే! మీ సారాంశం సేవ్ చేయబడింది. తర్వాత రండి 😊',
+    zeroTax:'87A రిబేట్ వర్తించింది – <b>పన్ను చెల్లించాల్సిన అవసరం లేదు!</b> 🎉',
+    taxMsg:()=>`✅ అంచనా పన్ను పైన ఉన్న సారాంశంలో చూపబడింది.`,
+    invalidNum:'దయచేసి సరైన సంఖ్య నమోదు చేయండి (ఉదా. 35000) 🙏',
+    sumHead:'📊 Tax Summary',
+    dlBtn:'📥 సారాంశం డౌన్‌లోడ్ చేయి',
+    labels:['Tax Regime','Salary Income (×12)','Freelance Income (×12)','Total Income','Standard Deduction','Taxable Income','Tax Before Rebate','Rebate (Sec 87A)','Tax After Rebate','Health & Education Cess (4%)','Final Tax Payable'],
+    insightExpenses:(sav)=>`💡 మీ ఆదాయం మరియు ఖర్చుల ఆధారంగా, అంచనా నెలవారీ పొదుపు (పన్ను తర్వాత): <b>₹${sav.toLocaleString('en-IN')}</b>`,
+    insightYearlySavings:(sav)=>`💡 పన్ను తర్వాత అంచనా వార్షిక పొదుపు: <b>₹${sav.toLocaleString('en-IN')}</b>`,
+  }
+};
+
+function L(){return T[lang]}
+
+// ── NEW TAX LOGIC (New Regime — Latest new tax regime (for demonstration)) ────
+function calcTax(taxableIncome){
+  const slabs=[
+    [0,      400000,  0.00],
+    [400000, 800000,  0.05],
+    [800000, 1200000, 0.10],
+    [1200000,1600000, 0.15],
+    [1600000,2000000, 0.20],
+    [2000000,2400000, 0.25],
+    [2400000,Infinity,0.30],
+  ];
+  let taxBeforeRebate=0;
+  for(const [lo,hi,pct] of slabs){
+    if(taxableIncome>lo){
+      const chunk=Math.min(taxableIncome,hi)-lo;
+      taxBeforeRebate+=chunk*pct;
+    }
+    if(taxableIncome<=hi) break;
+  }
+  taxBeforeRebate=Math.round(taxBeforeRebate);
+
+  let rebate=0,taxAfterRebate=taxBeforeRebate;
+  if(taxableIncome<=700000){
+    rebate=Math.min(taxBeforeRebate,25000);
+    taxAfterRebate=taxBeforeRebate-rebate;
+  } else {
+    rebate=0;
+    taxAfterRebate=taxBeforeRebate;
+  }
+
+  let cess=0,finalTax=0;
+  if(taxAfterRebate>0){cess=Math.round(taxAfterRebate*0.04);finalTax=taxAfterRebate+cess;}
+
+  return{taxBeforeRebate,rebate,taxAfterRebate,cess,finalTax};
+}
+
+// ── HELPERS ──────────────────────────────────────────────
+function gt(){const d=new Date();return d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0')}
+function sc(){setTimeout(()=>{chat.scrollTop=chat.scrollHeight},60)}
+
+function bubble(html,type,delay=0){
+  return new Promise(r=>{
+    setTimeout(()=>{
+      const b=document.createElement('div');
+      b.className='bub '+type;
+      b.innerHTML=html+'<span class="bt">'+gt()+'</span>';
+      chat.appendChild(b);sc();r();
+    },delay);
+  });
+}
+
+function trustBadge(){
+  const d=document.createElement('div');d.className='trust';
+  d.textContent=L().trust;chat.appendChild(d);sc();
+}
+
+function pill(txt){
+  const p=document.createElement('div');p.className='pill';p.textContent=txt;
+  chat.appendChild(p);sc();
+}
+
+function addBtns(opts,cb){
+  const row=document.createElement('div');row.className='qrow';
+  opts.forEach(o=>{
+    const b=document.createElement('button');b.className='qb';b.textContent=o;
+    b.onclick=()=>{row.remove();cb(o);};row.appendChild(b);
+  });
+  chat.appendChild(row);sc();
+}
+
+function typingEl(){
+  const t=document.createElement('div');t.className='typ';t.id='typ';
+  t.innerHTML='<div class="td"></div><div class="td"></div><div class="td"></div>';
+  chat.appendChild(t);sc();
+}
+function rmTyp(){const t=document.getElementById('typ');if(t)t.remove();}
+
+function botSay(html,delay=750){
+  return new Promise(r=>{
+    typingEl();
+    setTimeout(()=>{rmTyp();bubble(html,'bb').then(r);},delay);
+  });
+}
+
+function fINR(n){return'₹'+Math.round(n).toLocaleString('en-IN')}
+
+// ── DOWNLOAD SUMMARY ──────────────────────────────────────
+function downloadSummary(cardEl){
+  if(!cardEl){return;}
+  html2canvas(cardEl,{
+    backgroundColor:'#ffffff',
+    scale:2,
+    useCORS:true,
+    logging:false
+  }).then(canvas=>{
+    const now=new Date();
+    const ds=now.getFullYear().toString()
+      +(now.getMonth()+1).toString().padStart(2,'0')
+      +now.getDate().toString().padStart(2,'0');
+    const a=document.createElement('a');
+    a.href=canvas.toDataURL('image/png');
+    a.download='TaxEase_Summary_'+ds+'.png';
+    a.click();
+  }).catch(()=>{
+    alert('Download failed. Please try again.');
+  });
+}
+
+function sumCard(d){
+  return new Promise(r=>{
+    typingEl();
+    setTimeout(()=>{
+      rmTyp();
+      const wrapper=document.createElement('div');
+      wrapper.style.cssText='align-self:flex-start;max-width:93%;animation:fu .25s ease';
+
+      const c=document.createElement('div');c.className='sc';
+      c.id='taxSummaryCard';
+      const Lb=L().labels;
+      let rows=`<div class="sr"><span class="slabel">${Lb[0]}</span><span class="sval" style="font-size:12px;color:#075E54">New Tax Regime</span></div>`;
+      if(incType!=='freelance') rows+=`<div class="sr"><span class="slabel">${Lb[1]}</span><span class="sval">${fINR(d.mA)}</span></div>`;
+      if(incType!=='salary')    rows+=`<div class="sr"><span class="slabel">${Lb[2]}</span><span class="sval">${fINR(d.fA)}</span></div>`;
+      rows+=`<div class="sr"><span class="slabel">${Lb[3]}</span><span class="sval">${fINR(d.total)}</span></div>`;
+      rows+=`<div class="sr"><span class="slabel">${Lb[4]}</span><span class="sval" style="color:#c0392b">−${fINR(d.stdDed)}</span></div>`;
+      rows+=`<div class="sr" style="margin-bottom:8px"><span class="slabel">${Lb[5]}</span><span class="sval">${fINR(d.taxable)}</span></div>`;
+      rows+=`<div class="sr"><span class="slabel">${Lb[6]}</span><span class="sval">${fINR(d.taxBeforeRebate)}</span></div>`;
+      if(d.taxable<=700000){
+        // Eligible: show rebate in green (may be ₹0 if tax was already zero)
+        const rebateDisplay=d.rebate>0?`−${fINR(d.rebate)}`:'₹0';
+        rows+=`<div class="sr"><span class="slabel" style="color:#2e7d52">${Lb[7]}</span><span class="sval" style="color:#2e7d52">${rebateDisplay}</span></div>`;
+      } else {
+        // Not eligible: show ₹0 with clarifying note
+        rows+=`<div class="sr"><span class="slabel">${Lb[7]}</span><span class="sval">₹0 <span style="font-size:10px;color:#999;font-weight:400">(Not eligible above ₹7L)</span></span></div>`;
+      }
+      rows+=`<div class="sr"><span class="slabel">${Lb[8]}</span><span class="sval">${fINR(d.taxAfterRebate)}</span></div>`;
+      rows+=`<div class="sr"><span class="slabel">${Lb[9]}</span><span class="sval">${fINR(d.cess)}</span></div>`;
+      rows+=`<div class="sr tot"><span class="slabel" style="font-weight:700;color:#333">${Lb[10]}</span><span class="sval big">${fINR(d.finalTax)}</span></div>`;
+      c.innerHTML=`<div style="font-weight:700;margin-bottom:9px;font-size:14px;color:#075E54">${L().sumHead}</div>`+rows;
+
+      // Download button (outside the card so it doesn't appear in screenshot)
+      const dlBtn=document.createElement('button');
+      dlBtn.className='dlbtn';
+      dlBtn.textContent=L().dlBtn;
+      dlBtn.onclick=()=>downloadSummary(c);
+
+      wrapper.appendChild(c);
+      wrapper.appendChild(dlBtn);
+      chat.appendChild(wrapper);
+      lastSummaryCard=c;
+      sc();r();
+    },900);
+  });
+}
+
+function successBub(){
+  return new Promise(r=>{
+    setTimeout(()=>{
+      const b=document.createElement('div');b.className='bub';
+      b.style.cssText='background:#075E54;color:#fff;align-self:center;text-align:center;max-width:90%;border-radius:12px';
+      b.innerHTML=`<div style="font-size:26px;margin-bottom:4px">✅</div>
+      <div style="font-size:14px;font-weight:700">${L().successTitle}</div>
+      <div style="font-size:11px;opacity:.85;margin-top:3px">${L().successSub}</div>
+      <div style="font-size:11px;margin-top:5px;background:rgba(255,255,255,0.15);border-radius:6px;padding:4px 8px;font-style:italic">${L().successDisc}</div>
+      <span class="bt" style="color:rgba(255,255,255,0.6)">${gt()}</span>`;
+      chat.appendChild(b);sc();r();
+    },400);
+  });
+}
+
+function addNewFilingBtn(){
+  const row=document.createElement('div');row.className='qrow';row.style.justifyContent='center';
+  const b=document.createElement('button');b.className='qb';b.textContent=L().newFilingBtn;
+  b.style.cssText='background:#075E54;color:#fff;border-color:#075E54;margin-top:4px';
+  b.onclick=()=>{step=0;mInc=0;fInc=0;monthlyExpenses=0;isSalaried=false;standardDeduction=0;incType='both';pan='';lastSummaryCard=null;chat.innerHTML='';startLang();};
+  row.appendChild(b);chat.appendChild(row);sc();
+}
+
+function disc(){
+  const d=document.createElement('div');d.className='disc';d.textContent=L().demoNote;
+  chat.appendChild(d);sc();
+}
+
+function addInsight(html){
+  const d=document.createElement('div');d.className='insight';
+  d.innerHTML=html+'<span class="bt">'+gt()+'</span>';
+  chat.appendChild(d);sc();
+}
+
+function ena(placeholder){
+  inp.disabled=false;snd.disabled=false;
+  if(placeholder) inp.placeholder=placeholder;
+  inp.focus();
+}
+function dis(){inp.disabled=true;snd.disabled=true;}
+
+function getSteps(){
+  if(incType==='salary') return L().stepSal;
+  if(incType==='freelance') return L().stepFree;
+  return L().stepBoth;
+}
+
+// ── MAIN INPUT HANDLER ────────────────────────────────────
+async function handleInput(val){
+  if(!val.trim())return;
+
+  if(val.trim().toLowerCase()==='lang'&&step>1){
+    dis();
+    await bubble(val,'bu');inp.value='';
+    chat.innerHTML='';step=0;mInc=0;fInc=0;monthlyExpenses=0;isSalaried=false;standardDeduction=0;startLang();
+    return;
+  }
+
+  dis();
+  await bubble(val,'bu');
+  inp.value='';
+
+  if(step===5){
+    pan=val.trim().toUpperCase();
+    await botSay(L().panFetch,600);
+    await botSay(L().panDemo,700);
+    step=6;
+    await botSay(L().incTypeQ,500);
+    addBtns(L().incTypes,async(ch)=>{
+      await bubble(ch,'bu');
+      incType=ch===L().incTypes[0]?'salary':ch===L().incTypes[1]?'freelance':'both';
+      if(incType==='salary'){step=20;pill(getSteps()[0]);await botSay(L().q1,600);ena('Enter salary amount');}
+      else if(incType==='freelance'){step=21;pill(getSteps()[0]);await botSay(L().q2,600);ena('Enter freelance income');}
+      else{step=10;pill(getSteps()[0]);await botSay(L().q1,600);ena('Enter salary amount');}
+    });
+  }
+  else if(step===20){
+    const n=parseFloat(val.replace(/[₹,\s]/g,''));
+    if(isNaN(n)||n<0){await botSay(L().invalidNum,500);ena('Enter salary amount');return;}
+    mInc=n;fInc=0;step=30;dis();
+    await botSay(L().q3,600);ena('Enter monthly expenses');
+    step=40;
+  }
+  else if(step===21){
+    const n=parseFloat(val.replace(/[₹,\s]/g,''));
+    if(isNaN(n)||n<0){await botSay(L().invalidNum,500);ena('Enter freelance income');return;}
+    fInc=n;mInc=0;step=30;dis();
+    await botSay(L().q3,600);ena('Enter monthly expenses');
+    step=41;
+  }
+  else if(step===10){
+    const n=parseFloat(val.replace(/[₹,\s]/g,''));
+    if(isNaN(n)||n<0){await botSay(L().invalidNum,500);ena('Enter salary amount');return;}
+    mInc=n;step=11;pill(getSteps()[1]);await botSay(L().q2,600);ena('Enter freelance income');
+  }
+  else if(step===11){
+    const n=parseFloat(val.replace(/[₹,\s]/g,''));
+    if(isNaN(n)||n<0){await botSay(L().invalidNum,500);ena('Enter freelance income');return;}
+    fInc=n;step=30;dis();
+    await botSay(L().q3,600);ena('Enter monthly expenses');
+    step=42;
+  }
+  // Expense steps — all lead to salary question
+  else if(step===40||step===41||step===42){
+    const n=parseFloat(val.replace(/[₹,\s]/g,''));
+    if(isNaN(n)||n<0){await botSay(L().invalidNum,500);ena('Enter monthly expenses');return;}
+    monthlyExpenses=n;dis();
+    await askSalaryQuestion();
+  }
+}
+
+// ── SALARY QUESTION & TAX CALCULATION ─────────────────────
+async function askSalaryQuestion(){
+  await botSay(L().salaryQ,600);
+  addBtns([L().salaryYes,L().salaryNo],async(ch)=>{
+    await bubble(ch,'bu');
+    isSalaried=(ch===L().salaryYes);
+    standardDeduction=isSalaried?75000:0;
+    step=50;
+    await runTaxCalc();
+  });
+}
+
+async function runTaxCalc(){
+  dis();
+  await botSay(L().calcMsg,500);
+  const mA=mInc*12,fA=fInc*12,total=mA+fA;
+  const stdDed=standardDeduction;
+  const taxable=Math.max(0,total-stdDed);
+  const{taxBeforeRebate,rebate,taxAfterRebate,cess,finalTax}=calcTax(taxable);
+  await sumCard({mA,fA,total,stdDed,taxable,taxBeforeRebate,rebate,taxAfterRebate,cess,finalTax});
+
+  // Monthly savings insight: income − expenses − (finalTax/12)
+  if(monthlyExpenses>0){
+    const totalMonthlyInc=mInc+fInc;
+    const monthlySavings=Math.max(0,totalMonthlyInc-monthlyExpenses-Math.round(finalTax/12));
+    setTimeout(()=>{addInsight(L().insightExpenses(monthlySavings));sc();},400);
+  }
+
+  if(taxable<=700000 && finalTax===0){
+    await botSay(L().rebate87A,500);
+  } else {
+    await botSay(L().taxMsg(),500);
+  }
+
+  // Final disclaimer (Fix 5)
+  setTimeout(()=>{
+    const disc2=document.createElement('div');disc2.className='disc';
+    disc2.textContent='⚠️ This is an estimated calculation based on simplified tax rules. Final tax may vary as per official filing.';
+    chat.appendChild(disc2);sc();
+  },200);
+
+  // Clarity line after summary (change 9)
+  setTimeout(()=>{
+    const cl=document.createElement('div');cl.className='regime-note';
+    cl.innerHTML='ℹ️ Tax calculated using progressive slab rates under the new tax regime.<span class="bt">'+gt()+'</span>';
+    chat.appendChild(cl);sc();
+  },300);
+
+  // Yearly savings insight
+  setTimeout(()=>{
+    const yearlyIncome=mInc*12+fInc*12;
+    const yearlyExpenses=monthlyExpenses*12;
+    const yearlySavings=Math.max(0,yearlyIncome-yearlyExpenses-finalTax);
+    addInsight(L().insightYearlySavings(yearlySavings));
+  },700);
+
+  // Regime clarity note
+  setTimeout(()=>{
+    const n=document.createElement('div');n.className='regime-note';
+    n.innerHTML=L().regimeNote+'<span class="bt">'+gt()+'</span>';
+    chat.appendChild(n);sc();
+  },1000);
+
+  setTimeout(async()=>{
+    await botSay(L().fileQ,600);
+    addBtns([L().yesBtn,L().noBtn],async(ch)=>{
+      await bubble(ch,'bu');
+      if(ch===L().yesBtn){
+        await botSay(L().filing,500);
+        disc();
+        await successBub();
+        await botSay(L().thanksMsg,600);
+      } else {
+        await botSay(L().noFileMsg,600);
+      }
+      addNewFilingBtn();
+      step=99;
+    });
+  },1800);
+}
+
+async function startChat(){
+  dis();
+  await botSay(L().welcome,500);
+  trustBadge();
+  const hint=document.createElement('div');hint.className='disc';hint.textContent=L().langHint;
+  chat.appendChild(hint);sc();
+  await botSay(L().startQ,500);
+  addBtns([L().startBtn,L().exitBtn],async(ch)=>{
+    await bubble(ch,'bu');
+    if(ch===L().exitBtn){
+      await botSay(L().exitMsg,500);addNewFilingBtn();step=99;return;
+    }
+    step=5;
+    await botSay(L().panQ,600);
+    addBtns([L().panSkip],async()=>{
+      await bubble(L().panSkip,'bu');
+      pan='';step=6;
+      await botSay(L().incTypeQ,500);
+      addBtns(L().incTypes,async(ch2)=>{
+        await bubble(ch2,'bu');
+        incType=ch2===L().incTypes[0]?'salary':ch2===L().incTypes[1]?'freelance':'both';
+        if(incType==='salary'){step=20;pill(getSteps()[0]);await botSay(L().q1,600);ena('Enter salary amount');}
+        else if(incType==='freelance'){step=21;pill(getSteps()[0]);await botSay(L().q2,600);ena('Enter freelance income');}
+        else{step=10;pill(getSteps()[0]);await botSay(L().q1,600);ena('Enter salary amount');}
+      });
+    });
+    ena('Enter PAN or tap Skip above…');
+  });
+}
+
+async function startLang(){
+  dis();
+  await botSay(T.en.chooseLang,400);
+  addBtns(['🇬🇧 English','🇮🇳 தமிழ்','🇮🇳 हिंदी','🇮🇳 ಕನ್ನಡ','🇮🇳 తెలుగు'],async(ch)=>{
+    if(ch.includes('தமிழ்')) lang='ta';
+    else if(ch.includes('हिंदी')) lang='hi';
+    else if(ch.includes('ಕನ್ನಡ')) lang='kn';
+    else if(ch.includes('తెలుగు')) lang='te';
+    else lang='en';
+    await bubble(ch,'bu');
+    await startChat();
+  });
+}
+
+snd.onclick=()=>handleInput(inp.value);
+inp.onkeydown=(e)=>{if(e.key==='Enter')handleInput(inp.value);};
+startLang();
+</script>
+</body>
+</html>
